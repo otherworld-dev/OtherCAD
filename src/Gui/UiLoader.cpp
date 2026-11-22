@@ -110,58 +110,50 @@ PySideUicModule::PySideUicModule()
     PySideUicModulePy::initialize(*this);
 }
 
-Py::Object PySideUicModule::loadUiType(const Py::Tuple& args)
-{
-    Base::PyGILStateLocker lock;
-    PyObject* main = PyImport_AddModule("__main__");
-    PyObject* dict = PyModule_GetDict(main);
-    Py::Dict d(PyDict_Copy(dict), true);
-    Py::String uiFile(args.getItem(0));
-    std::string file = uiFile.as_string();
-    std::replace(file.begin(), file.end(), '\\', '/');
-
-    QString cmd;
-    QTextStream str(&cmd);
-    // https://github.com/albop/dolo/blob/master/bin/load_ui.py
-    str << "import pyside2uic\n"
-        << "from PySide import QtCore, QtGui, QtWidgets\n"
-        << "import xml.etree.ElementTree as xml\n"
-        << "try:\n"
-        << "    from cStringIO import StringIO\n"
-        << "except Exception:\n"
-        << "    from io import StringIO\n"
-        << "\n"
-        << "uiFile = \"" << file.c_str() << "\"\n"
-        << "parsed = xml.parse(uiFile)\n"
-        << "widget_class = parsed.find('widget').get('class')\n"
-        << "form_class = parsed.find('class').text\n"
-        << "with open(uiFile, 'r') as f:\n"
-        << "    o = StringIO()\n"
-        << "    frame = {}\n"
-        << "    pyside2uic.compileUi(f, o, indent=0)\n"
-        << "    pyc = compile(o.getvalue(), '<string>', 'exec')\n"
-        << "    exec(pyc, frame)\n"
-        << "    #Fetch the base_class and form class based on their type in the xml from designer\n"
-        << "    form_class = frame['Ui_%s'%form_class]\n"
-        << "    base_class = eval('QtWidgets.%s'%widget_class)\n";
-
-    PyObject* result = PyRun_String((const char*)cmd.toLatin1(), Py_file_input, d.ptr(), d.ptr());
-    if (result) {
-        Py_DECREF(result);
-        if (d.hasKey("form_class") && d.hasKey("base_class")) {
-            Py::Tuple t(2);
-            t.setItem(0, d.getItem("form_class"));
-            t.setItem(1, d.getItem("base_class"));
-            return t;
-        }
-    }
-    else {
-        throw Py::Exception();
-    }
-
-    return Py::None();
-}
-
+Py::Object PySideUicModule::loadUiType(const Py::Tuple& args)
+{
+    Base::PyGILStateLocker lock;
+    PyObject* main = PyImport_AddModule("__main__");
+    PyObject* dict = PyModule_GetDict(main);
+    Py::Dict d(PyDict_Copy(dict), true);
+    d.setItem("uiFile", args.getItem(0));
+
+    // https://github.com/albop/dolo/blob/master/bin/load_ui.py
+    const char* cmd = R"(
+from PySide6 import __version_info__
+from PySide6.QtUiTools import loadUiType
+from PySide6 import QtCore, QtGui, QtWidgets
+import xml.etree.ElementTree as xml
+try:
+    from cStringIO import StringIO
+except Exception:
+    from io import StringIO
+
+# PySide 6.12 defaults to only looking for pyside6-uic beside sys.executable,
+# which won't work for portable installations.
+if __version_info__ >= (6, 12):
+    form_class, base_class = loadUiType(uiFile, path_search=True)
+else:
+    form_class, base_class = loadUiType(uiFile)
+)";
+
+    PyObject* result = PyRun_String(cmd, Py_file_input, d.ptr(), d.ptr());
+    if (result) {
+        Py_DECREF(result);
+        if (d.hasKey("form_class") && d.hasKey("base_class")) {
+            Py::Tuple t(2);
+            t.setItem(0, d.getItem("form_class"));
+            t.setItem(1, d.getItem("base_class"));
+            return t;
+        }
+    }
+    else {
+        throw Py::Exception();
+    }
+
+    return Py::None();
+}
+
 Py::Object PySideUicModule::loadUi(const Py::Tuple& args)
 {
     Base::PyGILStateLocker lock;

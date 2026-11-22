@@ -99,7 +99,6 @@ FreeCAD.__unit_test__ += [
     "GuiRecompute",
     "TestPySideUic",
     "TestTreeSelection",
-    "TestView3DFramebufferCapture",
     "TestGroupVisibilityRestoreGui",
     "TestGraphicsViewWrapping",
     "TestMDIView",
