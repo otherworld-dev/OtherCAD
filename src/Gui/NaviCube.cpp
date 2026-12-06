@@ -51,6 +51,7 @@
 #include <QApplication>
 #include <QCursor>
 #include <QElapsedTimer>
+#include <QFontDatabase>
 #include <QImage>
 #include <QMenu>
 #include <QPainterPath>
@@ -920,15 +921,11 @@ int imageVerticalBalance(QImage p, int sizeHint)
 void NaviCubeImplementation::createCubeFaceTextures()
 {
     int texSize = 192;  // Works well for the max cube size 1024
-    QFont font;
-    if (textFont.empty()) {
-        // Unless a font was chosen for them, the labels follow the rest of the interface.
-        font.fromString(QApplication::font().family());
+    QFont font = QApplication::font();
+    const auto family = QString::fromStdString(textFont);
+    if (!family.isEmpty() && QFontDatabase::hasFamily(family)) {
+        font.setFamily(family);
     }
-    else {
-        font.fromString(QString::fromStdString(textFont));
-    }
-    font.setStyleHint(QFont::SansSerif);
     if (fontWeight > 0) {
         font.setWeight(convertWeights(fontWeight));
     }
