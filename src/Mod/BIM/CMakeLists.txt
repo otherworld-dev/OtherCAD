@@ -275,6 +275,7 @@ SET(bimtests_SRCS
     bimtests/TestArchReport.py
     bimtests/TestArchReportGui.py
     bimtests/TestBimNudgeGui.py
+    bimtests/TestIfcExportImport2D.py
 )
 
 set(bimtests_FIXTURES
