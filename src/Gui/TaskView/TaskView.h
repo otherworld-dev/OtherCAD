@@ -204,6 +204,7 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
+    void handleAcceptOrReject(App::Document* doc, bool acceptDialog);
     void triggerMinimumSizeHint();
     void adjustMinimumSizeHint();
     void saveCurrentWidth();
