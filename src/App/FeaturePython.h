@@ -217,6 +217,9 @@ public:
                 return FeatureT::execute();
             }
         }
+        catch (const Base::AbortException&) {
+            throw;
+        }
         catch (const Base::Exception& e) {
             return new App::DocumentObjectExecReturn(e.what());
         }

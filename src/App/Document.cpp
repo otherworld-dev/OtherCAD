@@ -2999,6 +2999,17 @@ int Document::recompute(const std::vector<DocumentObject*>& objs,
                     doRecompute = true;
                     ++objectCount;
                     int res = _recomputeFeature(obj);
+                    while (res >= 0 && seq && seq->wasCanceled()) {
+                        // Ask the user: checkAbort() throws when the abort is confirmed
+                        // and drops the request otherwise.
+                        Base::Sequencer().checkAbort();
+                        if (seq->wasCanceled()) {
+                            // No confirmation is possible outside the GUI thread.
+                            throw Base::AbortException("User aborted");
+                        }
+                        d->clearRecomputeLog(obj);
+                        res = _recomputeFeature(obj);
+                    }
                     warnIfLong(obj, idx);
                     if (res != 0) {
                         if (hasError) {
