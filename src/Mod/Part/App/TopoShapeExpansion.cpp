@@ -6337,13 +6337,14 @@ TopoShape& TopoShape::makeElementBoolean(
     else if (tolerance < 0.0) {
         FCBRepAlgoAPIHelper::setAutoFuzzy(mk.get());
     }
-#if OCC_VERSION_HEX >= 0x070600
-    mk->Build(std::make_unique<Part::ProgressIndicator>()->Start());
-#else
-    mk->Build();
-#endif
-    if (Base::Sequencer().wasCanceled()) {
-        FC_THROWM(Base::CADKernelError, "User aborted");
+    {
+        // Without an enclosing operation the indicator's destruction drops the cancel
+        // request, so it has to be read while the indicator is alive.
+        Part::ProgressIndicator progress;
+        mk->Build(progress.Start());
+        if (progress.UserBreak()) {
+            FC_THROWM(Base::CADKernelError, "User aborted");
+        }
     }
     makeElementShape(*mk, inputs, op, elementMapPolicy);
 
