@@ -2973,6 +2973,7 @@ int Document::recompute(const std::vector<DocumentObject*>& objs,
         std::set<DocumentObject*> filter;
         size_t idx = 0;
         bool closing = false;
+        bool aborted = false;
         // maximum two passes to allow some form of dependency inversion
         for (int passes = 0; passes < 2 && idx < topoSortedObjects.size(); ++passes) {
             std::unique_ptr<Base::SequencerLauncher> seq;
@@ -3016,6 +3017,7 @@ int Document::recompute(const std::vector<DocumentObject*>& objs,
                             *hasError = true;
                         }
                         if (res < 0) {
+                            aborted = true;
                             passes = 2;
                             break;
                         }
@@ -3058,7 +3060,11 @@ int Document::recompute(const std::vector<DocumentObject*>& objs,
                 auto obj = topoSortedObjects[i];
                 obj->setStatus(ObjectStatus::Recompute2, false);
                 if (!filter.contains(obj) && obj->isTouched()) {
-                    if (passes > 0) {
+                    if (aborted) {
+                        // expected: the user stopped the recompute before this object
+                        FC_LOG(obj->getFullName() << " still touched after abort");
+                    }
+                    else if (passes > 0) {
                         FC_ERR(obj->getFullName() << " still touched after recompute");
                     }
                     else {
