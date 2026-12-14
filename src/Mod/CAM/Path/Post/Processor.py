@@ -3706,7 +3706,7 @@ class PostProcessor:
             list: List of (label, speed) tuples, without duplicates.
         """
         sources = list(getattr(getattr(job, "Tools", None), "Group", None) or [])
-        sources += list(getattr(getattr(job, "Operations", None), "Group", None) or [])
+        sources += getOperations(job)
 
         seen = []
         for source in sources:
