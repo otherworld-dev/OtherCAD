@@ -104,6 +104,7 @@ class BIM_ImagePlane:
 
     def PointCallback(self, point, snapinfo):
         import os
+        import Draft
         import DraftVecUtils
 
         if not point:
@@ -141,6 +142,7 @@ class BIM_ImagePlane:
             image.Placement = FreeCAD.Placement(midpoint, rotation)
             image.XSize = length
             image.YSize = height
+            Draft.autogroup(image)
             self.doc.commitTransaction()
             self.doc.recompute()
 

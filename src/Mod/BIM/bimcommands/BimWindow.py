@@ -108,6 +108,7 @@ class Arch_Window:
 
                     self.doc.openTransaction(translate("Arch", "Create Window"))
                     FreeCADGui.addModule("Arch")
+                    FreeCADGui.addModule("Draft")
                     FreeCADGui.doCommand(
                         "win = Arch.makeWindow(FreeCAD.ActiveDocument." + obj.Name + ")"
                     )
@@ -125,6 +126,7 @@ class Arch_Window:
                                     + sibling.Name
                                     + "]"
                                 )
+                    FreeCADGui.doCommand("Draft.autogroup(win)")
                     self.doc.commitTransaction()
                     self.doc.recompute()
                     return
@@ -135,7 +137,11 @@ class Arch_Window:
                     # we consider the selected object as a type
                     self.doc.openTransaction(translate("Arch", "Create Window"))
                     FreeCADGui.addModule("Arch")
-                    FreeCADGui.doCommand("Arch.makeWindow(FreeCAD.ActiveDocument." + obj.Name + ")")
+                    FreeCADGui.addModule("Draft")
+                    FreeCADGui.doCommand(
+                        "win = Arch.makeWindow(FreeCAD.ActiveDocument." + obj.Name + ")"
+                    )
+                    FreeCADGui.doCommand("Draft.autogroup(win)")
                     self.doc.commitTransaction()
                     self.doc.recompute()
                     return
@@ -211,8 +217,10 @@ class Arch_Window:
             obj = self.sel[0]
         point = point.add(FreeCAD.Vector(0, 0, self.SillHeight))
         self.doc.openTransaction(translate("Arch", "Create Window"))
-
-        FreeCADGui.doCommand("import FreeCAD, Arch, DraftGeomUtils, WorkingPlane")
+        FreeCADGui.addModule("Arch")
+        FreeCADGui.addModule("Draft")
+        FreeCADGui.addModule("DraftGeomUtils")
+        FreeCADGui.addModule("WorkingPlane")
         FreeCADGui.doCommand("wp = WorkingPlane.get_working_plane()")
 
         if self.baseFace is not None:
@@ -354,6 +362,7 @@ class Arch_Window:
             if SketchArch:
                 ArchSketchObject.attachToHost(w, target=host, pl=wPl)
 
+        FreeCADGui.doCommand("Draft.autogroup(win)")
         self.doc.commitTransaction()
         self.doc.recompute()
         # gui_utils.end_all_events()  # Causes a crash on Linux.
