@@ -44,6 +44,7 @@ if(BUILD_GUI)
           SketcherTests/TestVisualLayerListGui.py
           SketcherTests/TestCarbonCopyModelTreeDragging.py
           SketcherTests/TestConvertToNURBSGui.py
+          SketcherTests/TestAttachmentSupport.py
     )
 endif(BUILD_GUI)
 
