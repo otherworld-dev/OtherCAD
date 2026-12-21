@@ -1039,6 +1039,9 @@ void QuantitySpinBox::stepBy(int steps)
     updateFromCache(false);
 
     double step = d->singleStep * steps;
+    if (QApplication::keyboardModifiers() & Qt::ShiftModifier) {
+        step /= 10.0;  // Shift gives a tenth of the step
+    }
     double val = d->unitValue + step;
     if (val > d->maximum) {
         val = d->maximum;
