@@ -1893,6 +1893,7 @@ int ParameterManager::LoadDocument(const XERCES_CPP_NAMESPACE::InputSource& inpu
     parser->setCreateEntityReferenceNodes(gDoCreate);
     parser->setDisableDefaultEntityResolution(true);
     parser->setEntityResolver(entityBlocker.get());
+    XMLTools::disableEntities(*parser);
 
     auto errReporter = std::make_unique<DOMTreeErrorReporter>();
     parser->setErrorHandler(errReporter.get());
