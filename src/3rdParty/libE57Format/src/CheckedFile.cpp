@@ -212,6 +212,8 @@ CheckedFile::CheckedFile( const ustring &fileName, Mode mode, ReadChecksumPolicy
 
          if ( physicalLength_ % 1024 != 0 )
          {
+            // The destructor does not run when the constructor throws
+            close();
             throw E57_EXCEPTION2( ErrorBadInputDataSize,
                                   "file length is " + toString( physicalLength_ ) + " bytes" );
          }
