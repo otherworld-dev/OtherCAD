@@ -280,8 +280,20 @@ void FeatureAddSub::updatePreviewShape()
                            "removed or a problem with the model.")
                     );
                 }
-                // Common keeps the overlap, so its removed-volume preview is outside the tool.
-                PreviewShape.setValue(keepCommon ? cut : common);
+                if (getOperationType() == OperationType::Intersect) {
+                    // Common keeps the overlap, so its removed-volume preview is outside the tool.
+                    TopoShape cut;
+                    cut.makeElementBoolean(
+                        Part::OpCodes::Cut,
+                        {base, tool},
+                        "PreviewCheck",
+                        Precision::Confusion()
+                    );
+                    PreviewShape.setValue(cut);
+                }
+                else {
+                    PreviewShape.setValue(common);
+                }
                 return;
             }
             catch (Standard_Failure& e) {
