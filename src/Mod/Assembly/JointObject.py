@@ -513,7 +513,13 @@ class Joint:
                         "App::PropertyXLinkSubHidden",
                         reference_attr,
                         connector_label,
-                        QT_TRANSLATE_NOOP("App::Property", f"The {order} reference of the joint"),
+                        (
+                            QT_TRANSLATE_NOOP("App::Property", "The first reference of the joint")
+                            if order == "first"
+                            else QT_TRANSLATE_NOOP(
+                                "App::Property", "The second reference of the joint"
+                            )
+                        ),
                         locked=True,
                     )
 
@@ -1294,7 +1300,6 @@ class RigidGroupJoint:
             "RigidGroup",
             QT_TRANSLATE_NOOP("App::Property", "List of references to compnents to group together"),
         )
-        joint.ObjectsToRigidGroup = objects_to_rigid_group
 
         joint.addProperty(
             "App::PropertyPlacementList",
@@ -1302,6 +1307,9 @@ class RigidGroupJoint:
             "RigidGroup",
             "Relative placements for restore",
         )
+
+        joint.ObjectsToRigidGroup = objects_to_rigid_group
+
         joint.setPropertyStatus("RigidPlacements", "Hidden")
         joint.setPropertyStatus("RigidPlacements", "ReadOnly")
 

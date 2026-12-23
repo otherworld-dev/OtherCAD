@@ -4,6 +4,7 @@ add_executable(Part_tests_run
         Attacher.cpp
         AttachExtension.cpp
         BRepMesh.cpp
+        BSplineCurveBiArcs.cpp
         FaceMakerBullseye.cpp
         FaceMakerUnified.cpp
         FeatureChamfer.cpp
@@ -24,7 +25,9 @@ add_executable(Part_tests_run
         PartFeatures.cpp
         PartTestHelpers.cpp
         PreviewExtension.cpp
+        PropertyLinkElementReferences.cpp
         PropertyTopoShape.cpp
+        SignalException.cpp
         TopoDS_Shape.cpp
         TopoShape.cpp
         TopoShapeCache.cpp

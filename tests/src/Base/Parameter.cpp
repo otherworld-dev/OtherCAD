@@ -1,5 +1,6 @@
 #include "Base/Color.h"
 #include <gtest/gtest.h>
+#include <fstream>
 #include <Base/FileInfo.h>
 #include <Base/FileLock.h>
 #include <Base/Parameter.h>
@@ -434,6 +435,26 @@ TEST_F(ParameterTest, TestSaveRestoreNoRef)
 
     grp2->SetFloat("Float", 2.0);
     cfg->exportTo(fn.c_str());
+}
+
+TEST_F(ParameterTest, TestLoadRejectsEntityExpansion)
+{
+    std::string fn = getFileName();
+    std::ofstream(fn) << R"(<!DOCTYPE FCParameters [<!ENTITY leak "expanded">]>)"
+                      << R"(<FCParameters><FCParamGroup Name="Root">)"
+                      << R"(<FCText Name="Text">&leak;</FCText></FCParamGroup></FCParameters>)";
+
+    auto cfg = getCreateConfig();
+    try {
+        cfg->LoadDocument(fn.c_str());
+    }
+    catch (const Base::Exception&) {
+        // refusing the whole file is fine too
+    }
+    if (cfg->CheckDocument()) {
+        EXPECT_EQ(cfg->GetASCII("Text").find("expanded"), std::string::npos);
+    }
+    getCreateConfig();  // Make sure we have a valid config by the end of the test
 }
 
 TEST_F(ParameterTest, TestClear)

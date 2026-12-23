@@ -25,6 +25,7 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <memory>
 
 #include <Message_ProgressIndicator.hxx>
@@ -54,7 +55,10 @@ public:
 
 private:
     static std::atomic<bool> breakFlag;
-    std::size_t currentStep {0};
+    std::chrono::steady_clock::time_point startTime;
+    std::chrono::steady_clock::time_point lastUpdate;
+    // no valid percentage: the first reported value is always forwarded
+    std::size_t currentStep {static_cast<std::size_t>(-1)};
     std::unique_ptr<Base::SequencerLauncher> progress;
 };
 

@@ -118,7 +118,7 @@ class NativeIFCTest(unittest.TestCase):
 
     def assertClassEnumMatchesFamily(self, obj, root_name):
         ifcfile = ifc_tools.get_ifcfile(obj)
-        schema_name = ifcfile.wrapped_data.schema_name()
+        schema_name = ifcfile.schema_identifier
         expected = get_schema_descendant_names(schema_name, root_name)
         actual = sorted(obj.getEnumerationsOfProperty("Class"))
         self.assertEqual(actual, expected)
@@ -570,7 +570,8 @@ class NativeIFCTest(unittest.TestCase):
         self.assertTrue(ifc_psets.has_psets(obj), "Psets failed")
 
 
-IFCFILECONTENT = """ISO-10303-21;
+IFCFILECONTENT = (
+    """ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('ViewDefinition [CoordinationView]'),'2;1');
 FILE_NAME('IfcOpenHouse.ifc','2014-05-05T15:42:14',(''),('',''),'IfcOpenShell 0.5.0-dev','IfcOpenShell 0.5.0-dev','');
@@ -1275,7 +1276,8 @@ DATA;
 #696=IFCPOLYLOOP((#370,#371,#372));
 #697=IFCFACEOUTERBOUND(#696,.T.);
 #698=IFCFACE((#697));
-#699=IFCPOLYLOOP((#370,#372,#373));
+"""
+    """#699=IFCPOLYLOOP((#370,#372,#373));
 #700=IFCFACEOUTERBOUND(#699,.T.);
 #701=IFCFACE((#700));
 #702=IFCPOLYLOOP((#374,#370,#373));
@@ -1975,7 +1977,8 @@ DATA;
 #1396=IFCFACEOUTERBOUND(#1395,.T.);
 #1397=IFCFACE((#1396));
 #1398=IFCPOLYLOOP((#513,#475,#476));
-#1399=IFCFACEOUTERBOUND(#1398,.T.);
+"""
+    """#1399=IFCFACEOUTERBOUND(#1398,.T.);
 #1400=IFCFACE((#1399));
 #1401=IFCPOLYLOOP((#513,#514,#475));
 #1402=IFCFACEOUTERBOUND(#1401,.T.);
@@ -2675,7 +2678,8 @@ DATA;
 #2096=IFCFACE((#2095));
 #2097=IFCPOLYLOOP((#601,#313,#321));
 #2098=IFCFACEOUTERBOUND(#2097,.T.);
-#2099=IFCFACE((#2098));
+"""
+    """#2099=IFCFACE((#2098));
 #2100=IFCPOLYLOOP((#601,#588,#313));
 #2101=IFCFACEOUTERBOUND(#2100,.T.);
 #2102=IFCFACE((#2101));
@@ -3465,3 +3469,4 @@ DATA;
 ENDSEC;
 END-ISO-10303-21;
 """
+)

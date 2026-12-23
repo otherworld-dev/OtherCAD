@@ -262,23 +262,17 @@ void FeatureAddSub::updatePreviewShape()
                     Precision::Confusion()
                 );
 
-                GProp_GProps propsBefore, propsAfter;
-                BRepGProp::VolumeProperties(base.getShape(), propsBefore);
+                // Use the boolean intersection, not the tool: compound tools may overlap.
+                GProp_GProps propsCommon;
+                BRepGProp::VolumeProperties(common.getShape(), propsCommon);
 
-                TopoShape cut;
-                cut.makeElementBoolean(
-                    Part::OpCodes::Cut,
-                    {base, tool},
-                    "PreviewCheck",
-                    Precision::Confusion()
-                );
-
-                // Check whether the selected operation removes material from the base.
-                const bool keepCommon = getOperationType() == OperationType::Intersect;
-                const TopoShape& result = keepCommon ? common : cut;
-                BRepGProp::VolumeProperties(result.getShape(), propsAfter);
-
-                const double removed = propsBefore.Mass() - propsAfter.Mass();
+                // Subtraction removes the intersection; Common keeps it instead.
+                double removed = propsCommon.Mass();
+                if (getOperationType() == OperationType::Intersect) {
+                    GProp_GProps propsBase;
+                    BRepGProp::VolumeProperties(base.getShape(), propsBase);
+                    removed = propsBase.Mass() - removed;
+                }
 
                 if (removed <= Precision::Confusion()) {
                     notifyWarning(
@@ -286,8 +280,20 @@ void FeatureAddSub::updatePreviewShape()
                            "removed or a problem with the model.")
                     );
                 }
-                // Common keeps the overlap, so its removed-volume preview is outside the tool.
-                PreviewShape.setValue(keepCommon ? cut : common);
+                if (getOperationType() == OperationType::Intersect) {
+                    // Common keeps the overlap, so its removed-volume preview is outside the tool.
+                    TopoShape cut;
+                    cut.makeElementBoolean(
+                        Part::OpCodes::Cut,
+                        {base, tool},
+                        "PreviewCheck",
+                        Precision::Confusion()
+                    );
+                    PreviewShape.setValue(cut);
+                }
+                else {
+                    PreviewShape.setValue(common);
+                }
                 return;
             }
             catch (Standard_Failure& e) {

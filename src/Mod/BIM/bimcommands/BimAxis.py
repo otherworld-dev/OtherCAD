@@ -49,8 +49,9 @@ class Arch_Axis:
 
         FreeCAD.ActiveDocument.openTransaction(translate("Arch", "Create Axis"))
         FreeCADGui.addModule("Arch")
-
-        FreeCADGui.doCommand("Arch.makeAxis()")
+        FreeCADGui.addModule("Draft")
+        FreeCADGui.doCommand("axis = Arch.makeAxis()")
+        FreeCADGui.doCommand("Draft.autogroup(axis)")
         FreeCAD.ActiveDocument.commitTransaction()
 
     def IsActive(self):
@@ -89,7 +90,9 @@ class Arch_AxisSystem:
             s += "]"
             FreeCAD.ActiveDocument.openTransaction(translate("Arch", "Create Axis System"))
             FreeCADGui.addModule("Arch")
-            FreeCADGui.doCommand("Arch.makeAxisSystem(" + s + ")")
+            FreeCADGui.addModule("Draft")
+            FreeCADGui.doCommand("axis_system = Arch.makeAxisSystem(" + s + ")")
+            FreeCADGui.doCommand("Draft.autogroup(axis_system)")
             FreeCAD.ActiveDocument.commitTransaction()
         else:
             FreeCAD.Console.PrintError(translate("Arch", "Select at least one axis") + "\n")
@@ -116,8 +119,9 @@ class Arch_Grid:
 
         FreeCAD.ActiveDocument.openTransaction(translate("Arch", "Create Grid"))
         FreeCADGui.addModule("Arch")
-
-        FreeCADGui.doCommand("Arch.makeGrid()")
+        FreeCADGui.addModule("Draft")
+        FreeCADGui.doCommand("grid = Arch.makeGrid()")
+        FreeCADGui.doCommand("Draft.autogroup(grid)")
         FreeCAD.ActiveDocument.commitTransaction()
 
     def IsActive(self):

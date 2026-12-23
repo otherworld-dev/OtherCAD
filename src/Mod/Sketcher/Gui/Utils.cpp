@@ -26,6 +26,7 @@
 #include <QLocale>
 #include <QRegularExpression>
 
+#include <App/Link.h>
 #include <App/Transactions.h>
 #include <Base/Quantity.h>
 #include <Base/UnitsApi.h>
@@ -238,6 +239,13 @@ void SketcherGui::autoProjectSupportEdges(App::DocumentObject* sketchObject)
     // Only a face brings edges along. A datum or origin plane has none, and the Python
     // call below resolves the support by name, which only works within one document.
     if (sub.rfind("Face", 0) != 0 || support->getDocument() != sketch->getDocument()) {
+        return;
+    }
+
+    // External geometry cannot be taken from a link's face, nor from an object in another part
+    // or body, so a sketch placed there starts empty instead of reporting an error.
+    if (support->hasExtension(App::LinkBaseExtension::getExtensionClassTypeId())
+        || !sketch->isExternalAllowed(support->getDocument(), support)) {
         return;
     }
 

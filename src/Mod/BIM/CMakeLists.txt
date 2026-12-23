@@ -263,6 +263,7 @@ SET(bimtests_SRCS
     bimtests/TestArchFence.py
     bimtests/TestArchEquipment.py
     bimtests/TestArchFrame.py
+    bimtests/TestArchIfc.py
     bimtests/TestArchReference.py
     bimtests/TestArchSchedule.py
     bimtests/TestArchSiteGui.py
@@ -274,6 +275,8 @@ SET(bimtests_SRCS
     bimtests/TestArchStairsGui.py
     bimtests/TestArchReport.py
     bimtests/TestArchReportGui.py
+    bimtests/TestBimNudgeGui.py
+    bimtests/TestIfcExportImport2D.py
 )
 
 set(bimtests_FIXTURES

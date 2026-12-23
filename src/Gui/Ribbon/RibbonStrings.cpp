@@ -190,6 +190,7 @@ namespace
     QT_TRANSLATE_NOOP("Ribbon", "New Component"),
     QT_TRANSLATE_NOOP("Ribbon", "New Drawing"),
     QT_TRANSLATE_NOOP("Ribbon", "New Drawing From Template"),
+    QT_TRANSLATE_NOOP("Ribbon", "New Drawing With Options"),
     QT_TRANSLATE_NOOP("Ribbon", "New Study"),
     QT_TRANSLATE_NOOP("Ribbon", "Nonlinear Material"),
     QT_TRANSLATE_NOOP("Ribbon", "OUTPUT"),

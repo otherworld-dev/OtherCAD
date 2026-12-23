@@ -40,6 +40,7 @@
 # include <boost/date_time/posix_time/posix_time.hpp>
 # include <boost/scope_exit.hpp>
 # include <chrono>
+# include <filesystem>
 # include <optional>
 # include <memory>
 # include <utility>
@@ -642,6 +643,7 @@ Document* Application::newDocument(const char * proposedName, const char * propo
     // create the FreeCAD document
     auto doc = new Document(name.c_str());
     doc->setStatus(Document::TempDoc, CreateFlags.temporary);
+    doc->setStatus(Document::HiddenDoc, !CreateFlags.createView);
 
     // add the document to the internal list
     DocMap[name] = doc;
@@ -2263,9 +2265,15 @@ void initExceptions()
 
 void Application::init(int argc, char ** argv)
 {
+    const bool isPythonModule = Py_IsInitialized() != 0;
     try {
         Base::SystemHandler::installNewHandler();
-        Base::SystemHandler::installSegfaultHandler();
+        if (!isPythonModule) {
+            Base::SystemHandler::installSegfaultHandler();
+        }
+        else {
+            Base::SystemHandler::installExceptionTranslator();
+        }
 
         initTypes();
 
@@ -2273,7 +2281,9 @@ void Application::init(int argc, char ** argv)
 
         // Set up our crash reporting AFTER the call to initConfig, but BEFORE we start doing
         // things that might crash...
-        initCrashReporter();
+        // An external Python interpreter owns its process-wide signal handlers,
+        // but can still inspect reports from previous runs.
+        initCrashReporter(!isPythonModule);
 
         initApplication();
         initExceptions();
@@ -2971,6 +2981,19 @@ void Application::initConfig(int argc, char ** argv)
         // init python
         PyImport_AppendInittab ("FreeCAD", init_freecad_module);
         PyImport_AppendInittab ("__FreeCADBase__", init_freecad_base_module);
+
+        // Keep bytecode out of the installation, it breaks the signature of a macOS app bundle
+        const auto pycachePrefix = _appDirs->getUserCachePath() / "pycache";
+#   ifdef FC_OS_WIN32
+        if (!_wgetenv(L"PYTHONPYCACHEPREFIX")) {
+            _wputenv_s(L"PYTHONPYCACHEPREFIX", pycachePrefix.c_str());
+        }
+#   else
+        // An AppImage is mounted at a new path on every start, so its cache would never be reused
+        if (!getenv("APPIMAGE")) {
+            setenv("PYTHONPYCACHEPREFIX", pycachePrefix.c_str(), 0);
+        }
+#   endif
     }
     else {
         // "import FreeCAD" in a normal Python 3.12 interpreter would raise
@@ -3156,13 +3179,15 @@ void Application::SaveEnv(const char* s)
     }
 }
 
-void Application::initCrashReporter()
+void Application::initCrashReporter(bool installHandlers)
 {
     // Make sure anything that escapes doesn't abort startup: this is non-fatal
     try {
         const std::string crashReportsDirectory {getUserAppDataDir() + "CrashReports"};
-        Base::CrashReporter::Writer::prewarm();
-        Base::CrashReporter::Writer::install(crashReportsDirectory);
+        if (installHandlers) {
+            Base::CrashReporter::Writer::prewarm();
+            Base::CrashReporter::Writer::install(crashReportsDirectory);
+        }
         Base::CrashReporter::Manager::scan(
             crashReportsDirectory,
             {},
@@ -3233,11 +3258,24 @@ std::list<std::string> Application::getCmdLineFiles()
     return files;
 }
 
+namespace {
+bool isPathName(const std::string& str)
+{
+    std::error_code ec;
+    std::ignore = std::filesystem::status(Base::FileInfo::stringToPath(str), ec);
+    return ec != std::errc::filename_too_long;
+}
+}
+
 std::list<std::string> Application::processFiles(const std::list<std::string>& files)
 {
     std::list<std::string> processed;
     Base::Console().log("Init: Processing command line files\n");
     for (const auto & it : files) {
+        if (!isPathName(it)) {
+            continue;
+        }
+
         Base::FileInfo file(it);
         // Can we safely remove the isSymlink check and directly query the canonical
         // path for every string? The reason for avoiding it currently is that
@@ -3319,9 +3357,9 @@ void Application::processCmdLineFiles()
     else if (processed.empty() && files.size() == 1 && mConfig["RunMode"] == "Cmd") {
         // In case we are in console mode and the argument is not a file but Python code
         // then execute it. This is to behave like the standard Python executable.
-        const Base::FileInfo file(files.front());
-        if (!file.exists()) {
-            Base::Interpreter().runString(files.front().c_str());
+        const auto& arg = files.front();
+        if (!isPathName(arg) || !Base::FileInfo(arg).exists()) {
+            Base::Interpreter().runString(arg.c_str());
             mConfig["RunMode"] = "Exit";
         }
     }

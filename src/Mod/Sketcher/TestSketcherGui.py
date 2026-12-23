@@ -10,6 +10,7 @@ from SketcherTests.TestSketchDimensionBox import TestSketchDimensionBox
 from SketcherTests.TestVisualLayerListGui import TestVisualLayerListGui
 from SketcherTests.TestCarbonCopyModelTreeDragging import TestCarbonCopyModelTreeDragging
 from SketcherTests.TestConvertToNURBSGui import TestConvertToNURBSGui
+from SketcherTests.TestAttachmentSupport import TestSketchAttachmentSupport
 
 # Use the module so that code checkers don't complain (flake8)
 (
@@ -25,5 +26,6 @@ from SketcherTests.TestConvertToNURBSGui import TestConvertToNURBSGui
     and TestVisualLayerListGui
     and TestCarbonCopyModelTreeDragging
     and TestConvertToNURBSGui
+    and TestSketchAttachmentSupport
     else False
 )
