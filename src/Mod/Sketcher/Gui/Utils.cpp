@@ -242,9 +242,10 @@ void SketcherGui::autoProjectSupportEdges(App::DocumentObject* sketchObject)
         return;
     }
 
-    // External geometry cannot be taken from a link's face, so a sketch placed on one starts
-    // empty instead of reporting an error.
-    if (support->hasExtension(App::LinkBaseExtension::getExtensionClassTypeId())) {
+    // External geometry cannot be taken from a link's face, nor from an object in another part
+    // or body, so a sketch placed there starts empty instead of reporting an error.
+    if (support->hasExtension(App::LinkBaseExtension::getExtensionClassTypeId())
+        || !sketch->isExternalAllowed(support->getDocument(), support)) {
         return;
     }
 
