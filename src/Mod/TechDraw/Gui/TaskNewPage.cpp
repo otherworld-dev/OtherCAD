@@ -428,7 +428,7 @@ bool TaskNewPage::isTemplateValid() const
 bool TaskNewPage::acceptPageCreation()
 {
     if (!isTemplateValid()) {
-        Base::Console().warning("{}\n", tr("A valid template file must be selected to proceed.").toStdString().c_str());
+        Base::Console().warning("%s\n", tr("A valid template file must be selected to proceed.").toStdString().c_str());
         return false;
     }
 
@@ -436,7 +436,7 @@ bool TaskNewPage::acceptPageCreation()
 
     Gui::Document* doc = Gui::Application::Instance->activeDocument();
     if (!doc || !doc->getDocument()) {
-        Base::Console().warning("{}\n", tr("No active document found.").toStdString().c_str());
+        Base::Console().warning("%s\n", tr("No active document found.").toStdString().c_str());
         return false;
     }
     App::Document* appDoc = doc->getDocument();

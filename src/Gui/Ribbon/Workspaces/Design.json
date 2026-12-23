@@ -345,6 +345,7 @@
                     ],
                     "menu": [
                         { "command": "TechDraw_PageDefault", "label": "New Drawing" },
+                        { "command": "TechDraw_NewPage", "label": "New Drawing With Options" },
                         { "command": "TechDraw_PageTemplate", "label": "New Drawing From Template" },
                         { "command": "TechDraw_RedrawPage", "label": "Update Drawing" },
                         { "command": "TechDraw_View", "label": "Base View" },
