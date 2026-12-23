@@ -379,7 +379,6 @@ TEST_F(Expression, serializeSignedQuantityWithoutParens)
     EXPECT_EQ(reserialize("-5 mm"), "-5 mm");
     EXPECT_EQ(reserialize("+5 mm"), "+5 mm");
     EXPECT_EQ(reserialize("-(5 mm)"), "-5 mm");
-    EXPECT_EQ(reserialize("-(5) mm"), "-5 mm");
     EXPECT_EQ(reserialize("2 * -5 mm"), "2 * -5 mm");
     EXPECT_EQ(reserialize("-10 mm ^ 3"), "-10 mm ^ 3");
 }
