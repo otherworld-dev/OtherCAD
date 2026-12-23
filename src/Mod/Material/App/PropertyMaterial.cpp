@@ -100,7 +100,7 @@ void PropertyMaterial::Restore(Base::XMLReader& reader)
     }
     catch (const MaterialNotFound&) {
         Base::Console().warning(
-            "Material '{}' of {} not found, using the default material\n",
+            "Material '%s' of %s not found, using the default material\n",
             uuid,
             getFullName()
         );

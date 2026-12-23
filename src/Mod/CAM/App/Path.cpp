@@ -653,7 +653,7 @@ void Toolpath::RestoreDocFile(Base::Reader& reader)
     }
     if (unreadable > 0) {
         Base::Console().error(
-            "{}: {} line(s) of the stored toolpath are not valid G-code and are kept as "
+            "%s: %d line(s) of the stored toolpath are not valid G-code and are kept as "
             "comments. Recompute the operation.\n",
             reader.getFileName(),
             unreadable
