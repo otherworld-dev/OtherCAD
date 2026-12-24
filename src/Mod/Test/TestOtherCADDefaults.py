@@ -247,6 +247,9 @@ UPSTREAM_CUBE_SHAPE = {
     "BorderWidth": 1.1,
     "FontWeight": 0,
 }
+# Fonts to set against the UI font, at least one of which each CI machine has
+CONTRASTING_FONTS = ("Arial", "DejaVu Serif", "DejaVu Sans Mono", "Liberation Serif", "Courier New")
+
 FORK_CUBE_SHAPE = {
     "CubeStyle": 1,
     "ChamferSize": 0.06,
@@ -416,14 +419,33 @@ class TestNaviCubeDefaults(unittest.TestCase):
             "with no font chosen, the cube labels are not drawn in the UI font %r" % family,
         )
 
-        if family.lower() != "arial":
-            in_arial = self.render(FontString="Arial", **FORK_CUBE_SHAPE)
-            self.assertGreater(
-                differing_samples(in_the_ui_font, in_arial),
-                self.DIFFERENT,
-                "labels in %r and in Arial render alike, so this test cannot tell the "
-                "fallback apart" % family,
-            )
+        other = self.installed_family_unlike(family)
+        in_another_font = self.render(FontString=other, **FORK_CUBE_SHAPE)
+        self.assertGreater(
+            differing_samples(in_the_ui_font, in_another_font),
+            self.DIFFERENT,
+            "labels in %r and in %r render alike, so this test cannot tell the "
+            "fallback apart" % (family, other),
+        )
+
+    def test_a_font_that_is_not_installed_falls_back_to_the_application_font(self):
+        by_default = self.render(**FORK_CUBE_SHAPE)
+        in_a_missing_font = self.render(FontString="OtherCAD No Such Font", **FORK_CUBE_SHAPE)
+
+        self.assertLessEqual(
+            differing_samples(by_default, in_a_missing_font),
+            self.SAME,
+            "a cube font that is not installed does not fall back to the UI font",
+        )
+
+    def installed_family_unlike(self, family):
+        """An installed font other than the UI's: Linux machines often have no Arial."""
+        installed = set(QtGui.QFontDatabase.families())
+        in_use = {family, QtGui.QFontInfo(QtWidgets.QApplication.font()).family()}
+        for other in CONTRASTING_FONTS:
+            if other in installed and other not in in_use:
+                return other
+        self.fail("none of %s is installed to compare with" % ", ".join(CONTRASTING_FONTS))
 
     def test_the_othercad_dark_pack_dresses_the_cube_smoked(self):
         import xml.etree.ElementTree as ElementTree
